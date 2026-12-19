@@ -3,7 +3,7 @@
   "punkte": [
     {
       "titel": "Bezahlung",
-      "text": "Bar oder TWINT. Kartenzahlung ist noch nicht möglich."
+      "text": "Bar, TWINT oder Kartenzahlung."
     },
     {
       "titel": "Absage",
@@ -15,7 +15,7 @@
     },
     {
       "titel": "Antwortzeit",
-      "text": "Ich antworte in der Regel innerhalb von 2–3 Stunden."
+      "text": "Ich antworte in der Regel innerhalb von 24 Stunden."
     },
     {
       "titel": "Auffüllen",
