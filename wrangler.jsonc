@@ -3,6 +3,8 @@
 	// Seiten kommen direkt aus dist/, Code läuft nur für /api/pe/* (Bearbeiten-Modus). Siehe docs/deployment.md.
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "nova-nails",
+	// Konto der Inhaberin (Julia), damit nie aus Versehen in ein anderes Konto deployt wird
+	"account_id": "f3cf27e3c991af6cb4a011bbae6ab8b1",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-10-01",
 	"compatibility_flags": ["nodejs_compat"],
@@ -12,7 +14,7 @@
 		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/pe/*"]
 	},
-	"d1_databases": [{ "binding": "DB", "database_name": "nova-nails", "migrations_dir": "migrations" }],
+	"d1_databases": [{ "binding": "DB", "database_name": "nova-nails", "database_id": "70bda856-c5fa-4f87-8c09-c20bacb8d165", "migrations_dir": "migrations" }],
 	"vars": {
 		"PE_GITHUB_REPO": "nova-nails/nova-nails",
 		"PE_BRANCH": "main"
