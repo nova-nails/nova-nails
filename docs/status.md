@@ -1,7 +1,7 @@
 # Status
 
 ## Runde 1 Anpassungen Kundin (2026-10-24)
-Quelle: markierte iPad-Screenshots von Julia Tellenbach (Vault `10-Projekte/nova-nails/anpassungen-2026-10-24/`, Bilder 1–5), Masterprompt `nova-nails-anpassungen-1-masterprompt.md`. Abgleich Punkt für Punkt mit `docs/screenshots/startseite-mobil.png` und `startseite-desktop.png`.
+Quelle: markierte iPad-Screenshots von Julia Tellenbach (Vault `10-Peter-und-Co/kunden/nova-nails/anpassungen-2026-10-24/`, Bilder 1–5), Masterprompt `nova-nails-anpassungen-1-masterprompt.md`. Abgleich Punkt für Punkt mit `docs/screenshots/startseite-mobil.png` und `startseite-desktop.png`.
 
 ### Checkliste
 - [x] 1. Tokens `akzent` `#EC698F`, `hell` `#F3CFCE`, `zart` `#F09CAF` in `@theme` (Skala bleibt); Fokusring `nova-950`
@@ -33,7 +33,7 @@ Quelle: markierte iPad-Screenshots von Julia Tellenbach (Vault `10-Projekte/nova
 - Test auf echtem iPad/Handy nach Deploy
 
 ## Runde 2 Anpassungen Kundin (2026-10-25)
-Quelle: Masterprompt `nova-nails-anpassungen-2-masterprompt.md` (Vault `10-Projekte/nova-nails/`).
+Quelle: Masterprompt `nova-nails-anpassungen-2-masterprompt.md` (Vault `10-Peter-und-Co/kunden/nova-nails/`).
 
 ### Checkliste
 - [x] 1. Logo überall Akzent (Header, `Logo.astro` sm/lg, 404, Styleguide, Favicon, Apple-Touch-Icon, `icon-512.png`, OG-Bild); Footer-Logo bleibt Hell; `tone`-Logik vereinfacht

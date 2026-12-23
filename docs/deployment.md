@@ -35,7 +35,7 @@ Solange `booking.url` leer ist: «Termin buchen» öffnet WhatsApp mit vorausgef
 - `docs/todo-inhaberin.md` abarbeiten
 - Logo-SVG ersetzen, sobald Original aus Canva da ist (`brand/`, dann `npm run assets` anpassen)
 - Datenschutzerklärung: Netlify-Angaben (Adresse, Garantien USA) vor Livegang kurz prüfen
-- Abschluss-Checkliste im Vault: `10-Projekte/nova-nails/website-abschluss.md`
+- Abschluss-Checkliste im Vault: `10-Peter-und-Co/kunden/nova-nails/abschluss/website-abschluss.md`
 
 ## 6. Schalter (alle in `content/site.json`)
 | Schalter | Wirkung |
