@@ -1,30 +1,23 @@
-// Anmeldung: Passwort-Hash (scrypt), signiertes Sitzungs-Cookie (HMAC), CSRF-Token pro Sitzung.
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+// Anmeldung: Passwort-Hash, signiertes Sitzungs-Cookie (HMAC), CSRF-Token pro Sitzung.
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { leitePasswortAb } from './ableitung.ts';
 
-const SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 export const SITZUNG_TAGE = 30;
 export const COOKIE = 'pe_sitzung';
 const COOKIE_PFAD = '/api/pe';
 
 const b64u = (b: Buffer) => b.toString('base64url');
 
-function scryptAsync(pw: string, salt: Buffer, len: number, o: { N: number; r: number; p: number; maxmem: number }): Promise<Buffer> {
-  return new Promise((res, rej) => scrypt(pw.normalize('NFC'), salt, len, o, (e, k) => (e ? rej(e) : res(k))));
+const sha256 = (s: string) => createHash('sha256').update(s).digest();
+
+/** SHA-256 (hex) der Ableitung aus ableitung.ts, nie des rohen Passworts. */
+export async function hashPasswort(email: string, passwort: string): Promise<string> {
+  return sha256(await leitePasswortAb(email, passwort)).toString('hex');
 }
 
-/** Format: scrypt:N:r:p:salt:hash (base64url, ohne «$», damit es in .env-Dateien und der Netlify-Oberfläche heil bleibt). */
-export async function hashPasswort(pw: string): Promise<string> {
-  const salt = randomBytes(16);
-  const k = await scryptAsync(pw, salt, 32, SCRYPT);
-  return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, b64u(salt), b64u(k)].join(':');
-}
-
-export async function pruefePasswort(pw: string, gespeichert: string): Promise<boolean> {
-  const [art, N, r, p, salt, hash] = gespeichert.split(':');
-  if (art !== 'scrypt' || !salt || !hash) return false;
-  const soll = Buffer.from(hash, 'base64url');
-  const ist = await scryptAsync(pw, Buffer.from(salt, 'base64url'), soll.length, { N: Number(N), r: Number(r), p: Number(p), maxmem: SCRYPT.maxmem });
-  return ist.length === soll.length && timingSafeEqual(ist, soll);
+/** «abgeleitet» kommt fertig gerechnet vom Browser. */
+export function pruefePasswort(abgeleitet: string, gespeichert: string): boolean {
+  return gleich(sha256(abgeleitet), Buffer.from(gespeichert, 'hex'));
 }
 
 const hmac = (secret: string, daten: string) => createHmac('sha256', secret).update(daten).digest();

@@ -59,6 +59,6 @@ Bestätigungen und Erinnerungen per E-Mail sind in Free enthalten.
    ```bash
    git add content/site.json && git commit -m "Online-Buchung: Cal.com-Link" && git push
    ```
-   Netlify stellt die Änderung automatisch online.
+   Cloudflare stellt die Änderung automatisch online.
 
 Solange `booking.url` leer ist, öffnet «Termin buchen» WhatsApp mit vorausgefülltem Text.

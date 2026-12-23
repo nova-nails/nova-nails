@@ -1,6 +1,6 @@
 # Nova Nails – Website
 
-One-Pager für das Nagelstudio Nova Nails by Julia Tellenbach, Buochs NW. Astro 7 + Tailwind 4, statisch, Hosting Netlify.
+One-Pager für das Nagelstudio Nova Nails by Julia Tellenbach, Buochs NW. Astro 7 + Tailwind 4, statisch, Hosting Cloudflare Workers.
 
 ```bash
 npm install

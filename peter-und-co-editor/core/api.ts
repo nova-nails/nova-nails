@@ -1,8 +1,8 @@
-// API des Bearbeiten-Modus. Hosting-unabhängig (Web-Standard Request → Response): Netlify, lokaler Server, später AWS Lambda.
-//   POST /api/pe/login            { email, passwort }
+// API des Bearbeiten-Modus. Hosting-unabhängig (Web-Standard Request → Response): Cloudflare Worker, lokaler Server.
+//   POST /api/pe/login            { email, passwort } (passwort = Ableitung aus ableitung.ts)
 //   POST /api/pe/logout
 //   GET  /api/pe/sitzung          → { angemeldet, csrf }
-//   GET  /api/pe/status?commit=…  → { head, monat, deploy }
+//   GET  /api/pe/status?commit=…  → { head, deploy }
 //   POST /api/pe/veroeffentlichen { aenderungen, bilder, behalten }
 import {
   type PeConfig, type Inhalte, BILD_MAX_BYTES, bezeichnung, leseWert, parsePfad, pruefeWert, schemaSchluessel, serialisiere, setzeWert, validiereInhalte,
@@ -34,11 +34,10 @@ const json = (status: number, daten: unknown, extra: Record<string, string> = {}
   new Response(JSON.stringify(daten), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 const fehler = (status: number, code: FehlerCode, mehr: Record<string, unknown> = {}) => json(status, { fehler: code, ...mehr });
 
-const monatSchluessel = (d = new Date()) => `veroeffentlicht:${d.toISOString().slice(0, 7)}`;
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Gleiche Herkunft, JSON und (falls vom Browser gesendet) Sec-Fetch-Site → schützt zusammen mit SameSite=Strict und dem CSRF-Header. */
-/** Gleiche Regel wie `ignore` in netlify.toml: nur docs/ und *.md. */
+/** Gleiche Regel wie in .github/workflows/build-pruefen.yml: nur docs/ und *.md. */
 export const nurDoku = (pfad: string) => pfad.startsWith('docs/') || pfad.endsWith('.md');
 
 function fremdeAnfrage(req: Request): boolean {
@@ -80,7 +79,7 @@ export function erstelleApi(config: PeConfig, env: ApiUmgebung) {
 
   async function login(req: Request) {
     if (fremdeAnfrage(req)) return fehler(403, 'csrf');
-    const ip = req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unbekannt';
+    const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unbekannt';
     for (const [k, limit] of [[`login:ip:${ip}`, LOGIN_LIMIT_IP], ['login:alle', LOGIN_LIMIT_ALLE]] as const) {
       const r = await zuVieleVersuche(env.kv, k, limit, LOGIN_FENSTER_MIN);
       if (r.gesperrt) return fehler(429, 'zu_viele_versuche', { warteMinuten: r.warteMin });
@@ -88,7 +87,7 @@ export function erstelleApi(config: PeConfig, env: ApiUmgebung) {
     const body = await leseJson(req);
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const pw = typeof body?.passwort === 'string' ? body.passwort : '';
-    const ok = email === env.email.toLowerCase() && pw.length <= 200 && (await pruefePasswort(pw, env.passwortHash));
+    const ok = email === env.email.toLowerCase() && pw.length <= 200 && pruefePasswort(pw, env.passwortHash);
     if (!ok) {
       await fehlversuch(env.kv, `login:ip:${ip}`, LOGIN_FENSTER_MIN);
       await fehlversuch(env.kv, 'login:alle', LOGIN_FENSTER_MIN);
@@ -105,15 +104,15 @@ export function erstelleApi(config: PeConfig, env: ApiUmgebung) {
     const z = pruefeZugang(req, false);
     if (z) return z;
     const commit = new URL(req.url).searchParams.get('commit');
-    const [echterHead, monat] = await Promise.all([env.repo.head(), env.kv.get<number>(monatSchluessel())]);
-    // Doku-Commits baut Netlify nie (netlify.toml `ignore`): nicht darauf warten, sonst hängt der Editor ewig auf «wird online gestellt».
+    const echterHead = await env.repo.head();
+    // Doku-Commits ändern die Seite nicht: nicht auf ihren Deploy warten.
     let head = echterHead;
     if (commit && /^[0-9a-f]{7,40}$/.test(commit) && commit !== echterHead && env.repo.geaendert) {
       const dateien = await env.repo.geaendert(commit, echterHead).catch(() => null);
       if (dateien && dateien.every(nurDoku)) head = commit;
     }
     const deploy = commit && /^[0-9a-f]{7,40}$/.test(commit) && env.deploy ? await env.deploy.stand(commit).catch(() => null) : null;
-    return json(200, { head, monat: monat ?? 0, deploy });
+    return json(200, { head, deploy });
   }
 
   async function veroeffentlichen(req: Request) {
@@ -203,10 +202,8 @@ export function erstelleApi(config: PeConfig, env: ApiUmgebung) {
       const nachricht = `${config.autorin}: ${eindeutig.slice(0, 6).join(', ')}${eindeutig.length > 6 ? ` und ${eindeutig.length - 6} weitere` : ''}`;
       try {
         const commit = await env.repo.commit(head, dateien, nachricht, { name: config.autorin, email: env.email });
-        const monat = ((await env.kv.get<number>(monatSchluessel())) ?? 0) + 1;
-        await env.kv.set(monatSchluessel(), monat);
         log('Veröffentlicht', commit, nachricht);
-        return json(200, { commit, monat });
+        return json(200, { commit });
       } catch (e) {
         if (e instanceof VeraltetFehler) continue; // jemand war schneller: mit neuem Stand nochmals
         throw e;

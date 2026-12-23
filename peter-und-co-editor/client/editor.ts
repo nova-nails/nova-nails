@@ -1,5 +1,6 @@
 // Peter & Co Editor im Browser: Texte, Zahlen und Fotos direkt auf der Seite ändern, gesammelt veröffentlichen.
 import './editor.css';
+import { leitePasswortAb } from '../core/ableitung.ts';
 import { bereinigeText } from '../core/schema.ts';
 import { T, t } from '../core/texte.ts';
 import { api, ApiFehler, onlineCommit, setzeCsrf } from './api.ts';
@@ -22,12 +23,10 @@ interface Entwurf {
   bilder: Record<string, { alt: string; daten: string }>;
 }
 
-const VIEL_VEROEFFENTLICHT = 15;
 const WARTEN_MAX_MS = 10 * 60_000;
 
 let daten: Daten;
 let entwurf: Entwurf = { texte: {}, bilder: {} };
-let monat = 0;
 let speicherVollGemeldet = false;
 let ohneWarnung = false;
 /** Neu laden ohne «Seite verlassen?»-Frage (Entwurf ist gespeichert). */
@@ -494,7 +493,7 @@ function loginDialog(meldung?: string): Promise<void> {
       knopf.disabled = true;
       knopf.textContent = T.loginLaeuft;
       try {
-        const r = await api<{ csrf: string }>('login', { methode: 'POST', body: { email: email.value, passwort: pw.value } });
+        const r = await api<{ csrf: string }>('login', { methode: 'POST', body: { email: email.value, passwort: await leitePasswortAb(email.value, pw.value) } });
         setzeCsrf(r.csrf);
         dl.schliessen();
         res();
@@ -529,7 +528,7 @@ async function meldeFehler(e: unknown) {
 async function status(commit: string) {
   for (;;) {
     try {
-      return await api<{ head: string; monat: number; deploy: 'fertig' | 'laeuft' | 'fehler' | null }>(`status?commit=${commit}`);
+      return await api<{ head: string; deploy: 'fertig' | 'laeuft' | 'fehler' | null }>(`status?commit=${commit}`);
     } catch (e) {
       await meldeFehler(e);
     }
@@ -538,7 +537,6 @@ async function status(commit: string) {
 
 async function pruefeStand() {
   const s = await status(daten.commit);
-  monat = s.monat;
   if (s.head === daten.commit || lsLesen<boolean>(`kaputt:${s.head}`)) return;
   const live = await onlineCommit();
   if (live === s.head) {
@@ -626,10 +624,6 @@ async function allesVerwerfen() {
 async function veroeffentlichen() {
   if (!anzahl()) return;
   (document.activeElement as HTMLElement | null)?.blur?.();
-  if (monat >= VIEL_VEROEFFENTLICHT) {
-    const w = await frage(T.veroeffentlichen, t('vielVeroeffentlicht', { n: monat }), [{ label: T.spaeter, wert: 'nein' }, { label: T.trotzdem, wert: 'ja', haupt: true }]);
-    if (w !== 'ja') return;
-  }
   await sende(new Set(), false);
 }
 
@@ -641,7 +635,7 @@ async function sende(behalten: Set<string>, csrfNeu: boolean): Promise<void> {
     bilder: Object.entries(entwurf.bilder).map(([pfad, b]) => ({ pfad, alt: b.alt, daten: b.daten.slice(b.daten.indexOf(',') + 1) })),
     behalten: [...behalten],
   };
-  let r: { commit: string; monat?: number; nichtsZuTun?: boolean };
+  let r: { commit: string; nichtsZuTun?: boolean };
   try {
     r = await api('veroeffentlichen', { methode: 'POST', body });
   } catch (e) {
@@ -662,7 +656,6 @@ async function sende(behalten: Set<string>, csrfNeu: boolean): Promise<void> {
   lsSchreiben('entwurf', null);
   aktualisiereLeiste();
   if (r.nichtsZuTun) { toast(T.nichtsZuTun); return; }
-  monat = r.monat ?? monat;
   try { sessionStorage.setItem('pe:neu-geladen', r.commit); } catch { /* egal */ }
   await warteAufOnline(r.commit, true);
 }

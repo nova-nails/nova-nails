@@ -1,9 +1,8 @@
-# Netlify (Konto der Inhaberin). Keine Secrets hier eintragen.
+# Netlify ist nur noch Rückfall nach dem Umzug zu Cloudflare (docs/deployment.md). Es baut nichts mehr, der letzte Stand bleibt liegen.
 [build]
   command = "npm run build"
   publish = "dist"
-  # Kein Build, wenn sich nur Doku (docs/, *.md) geändert hat (spart Netlify-Credits)
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!docs' ':!*.md'"
+  ignore = "exit 0"
 
 [build.environment]
   NODE_VERSION = "24"

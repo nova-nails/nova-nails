@@ -220,16 +220,7 @@ await p3.close();
 await seite.getByRole('button', { name: 'Weiter bearbeiten' }).click();
 await seite.waitForLoadState('load');
 
-// Viele Veröffentlichungen im Monat
-await fetch(`${BASIS}/_dev/monat?n=15`, { method: 'POST' });
-await seite.reload();
 await ersetzeText2('site.json#antwortzeit', 'Ich antworte meist am gleichen Tag.');
-await seite.getByRole('button', { name: 'Veröffentlichen' }).click();
-await seite.getByText('Du hast diesen Monat schon 15-mal veröffentlicht.').waitFor();
-await shot2('pe-hinweis-sammeln');
-await seite.getByRole('button', { name: 'Später' }).click();
-pruefe('Sammel-Hinweis blockiert nicht, «Später» lässt Entwurf stehen', (await seite.locator('.pe-status').textContent()) === '1 Änderung');
-await fetch(`${BASIS}/_dev/monat?n=0`, { method: 'POST' });
 
 // Foto klappt nicht
 const portraet2 = seite.locator('[data-pe="ueber.json#bild"]');

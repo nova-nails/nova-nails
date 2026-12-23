@@ -55,9 +55,6 @@ export const T = {
   weiter: 'Weiter bearbeiten',
   wirdOnlineGestellt: 'Deine letzte Änderung wird gerade online gestellt …',
   wirdOnlineGestelltHilfe: 'Das dauert meistens etwa eine Minute. Danach kannst du weiter bearbeiten.',
-  vielVeroeffentlicht: 'Du hast diesen Monat schon {n}-mal veröffentlicht. Tipp: Sammle mehrere Änderungen und veröffentliche sie zusammen.',
-  trotzdem: 'Jetzt veröffentlichen',
-  spaeter: 'Später',
   nichtsZuTun: 'Diese Änderungen sind schon online.',
 
   konfliktTitel: 'Dieses Feld wurde inzwischen geändert. Deine Version behalten?',

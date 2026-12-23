@@ -2,9 +2,11 @@
 // Aufruf: node scripts/pe-sicherheit.mjs [http://localhost:4335]
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
+import { leitePasswortAb } from '../peter-und-co-editor/core/ableitung.ts';
 
 const BASIS = process.argv[2] ?? 'http://localhost:4335';
-const zugang = JSON.parse(readFileSync('peter-und-co-editor/dev/test-zugang.json', 'utf8'));
+const { email, passwort } = JSON.parse(readFileSync('peter-und-co-editor/dev/test-zugang.json', 'utf8'));
+const zugang = { email, passwort: await leitePasswortAb(email, passwort) }; // wie der Browser
 let ok = 0, fehler = 0;
 const pruefe = (name, bed, info = '') => {
   if (bed) { ok++; console.log(`  ✓ ${name}`); } else { fehler++; console.log(`  ✗ ${name} ${info}`); }
@@ -18,6 +20,7 @@ const anfrage = (pfad, { methode = 'GET', body, cookie, csrf, origin = BASIS, ty
 const logVorher = await (await fetch(`${BASIS}/_dev/log`)).text();
 
 console.log('Anmeldung');
+pruefe('rohes Passwort statt Ableitung → 401', (await anfrage('login', { methode: 'POST', body: { email, passwort } })).status === 401);
 pruefe('falsches Passwort → 401', (await anfrage('login', { methode: 'POST', body: { email: zugang.email, passwort: 'falsch-falsch' } })).status === 401);
 pruefe('Login ohne Origin → 403', (await anfrage('login', { methode: 'POST', origin: null, body: zugang })).status === 403);
 pruefe('Login von fremder Seite → 403', (await anfrage('login', { methode: 'POST', origin: 'https://boese.example', body: zugang })).status === 403);
@@ -66,12 +69,13 @@ pruefe('5 Bilder auf einmal → abgelehnt', (await sende({ bilder: Array(5).fill
 pruefe('kaputtes JSON → abgelehnt', (await anfrage('veroeffentlichen', { methode: 'POST', body: '{"aenderungen":', cookie, csrf })).status === 413);
 
 console.log('Bereinigung');
-const r = await sende({ aenderungen: [{ pfad: 'faq.json#punkte.0.text', alt: 'Bar oder TWINT. Kartenzahlung ist noch nicht möglich.', neu: 'Bar <b>oder</b> TWINT.<script>alert(1)</script>  Karte\nfolgt.' }] });
+const bezahlung = JSON.parse(await (await fetch(`${BASIS}/_dev/datei?pfad=content/faq.json`)).text()).punkte[0].text;
+const r = await sende({ aenderungen: [{ pfad: 'faq.json#punkte.0.text', alt: bezahlung, neu: 'Bar <b>oder</b> TWINT.<script>alert(1)</script>  Karte\nfolgt.' }] });
 const commit = (await r.json()).commit;
 const faq = await (await fetch(`${BASIS}/_dev/datei?pfad=content/faq.json`)).text();
 pruefe('HTML und Zeilenumbruch entfernt', r.status === 200 && faq.includes('"Bar oder TWINT.alert(1) Karte folgt."'), faq.slice(0, 200));
 // zurücksetzen
-await sende({ aenderungen: [{ pfad: 'faq.json#punkte.0.text', alt: 'Bar oder TWINT.alert(1) Karte folgt.', neu: 'Bar oder TWINT. Kartenzahlung ist noch nicht möglich.' }] });
+await sende({ aenderungen: [{ pfad: 'faq.json#punkte.0.text', alt: 'Bar oder TWINT.alert(1) Karte folgt.', neu: bezahlung }] });
 
 console.log('Rate-Limit');
 let gesperrt = false;

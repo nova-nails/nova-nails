@@ -1,4 +1,4 @@
-// Schlüssel-Wert-Speicher für Rate-Limit und Zähler. Hosting-unabhängig: Netlify Blobs, später z. B. DynamoDB.
+// Schlüssel-Wert-Speicher für das Rate-Limit. Hosting-unabhängig, auf Cloudflare: D1.
 
 export interface KV {
   get<T>(k: string): Promise<T | null>;

@@ -1,4 +1,4 @@
-// Lokaler Server für den Bearbeiten-Modus: dieselbe Core-API wie auf Netlify, aber
+// Lokaler Server für den Bearbeiten-Modus: dieselbe Core-API wie im Worker, aber
 //   --lokal  (Standard) Repo-Kopie in .pe-dev/repo statt GitHub, jeder Commit wird wirklich gebaut (wie ein Deploy)
 //   --github echtes GitHub (PE_GITHUB_TOKEN, PE_GITHUB_REPO, PE_BRANCH, z. B. editor-test), Seite aus ./dist
 // Start: npm run pe:dev [-- --github] [-- --port 4325]
@@ -138,13 +138,12 @@ if (GITHUB) {
 }
 
 // ---------- API ----------
-const kv = speicherImRam();
 const api = erstelleApi(config, {
   email: zugang.email,
-  passwortHash: await hashPasswort(zugang.passwort),
+  passwortHash: await hashPasswort(zugang.email, zugang.passwort),
   sessionSecret: neuesSecret(),
   repo,
-  kv,
+  kv: speicherImRam(),
   deploy: { stand: async (c) => (GITHUB ? (c === liveCommit ? 'fertig' : null) : deploys.get(c) ?? null) },
   log: (...x) => console.log('[api]', ...x),
 });
@@ -191,10 +190,6 @@ async function bediene(req: import('node:http').IncomingMessage, res: import('no
   if (url.pathname === '/_dev/datei' && !GITHUB) {
     const t = await repo.datei(await repo.head(), url.searchParams.get('pfad') ?? '');
     return res.writeHead(t == null ? 404 : 200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(t ?? '');
-  }
-  if (url.pathname === '/_dev/monat' && req.method === 'POST') {
-    await kv.set(`veroeffentlicht:${new Date().toISOString().slice(0, 7)}`, Number(url.searchParams.get('n') ?? 0));
-    return res.writeHead(200).end('ok');
   }
   if (url.pathname === '/_dev/log' && !GITHUB) {
     return res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(sh(repoDir, ['log', '--format=%h %an: %s', `refs/heads/${branch}`]).toString());

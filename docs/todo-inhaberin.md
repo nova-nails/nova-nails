@@ -16,7 +16,7 @@ Hallo Julia! Deine Website ist fast fertig. Damit sie online gehen kann, brauche
 Damit die Website dir gehört, läuft alles auf deinen Namen. Alles ist gratis, ausser der Domain.
 9. **Domain** (deine Internet-Adresse): novanails-studio.ch (entschieden), ca. CHF 10–20 pro Jahr.
 10. **GitHub** (hier liegt der «Bauplan» deiner Website): Gratis-Konto.
-11. **Netlify** (hier ist die Website online): Gratis-Konto, Login mit GitHub.
+11. **Cloudflare** (hier ist die Website online): Gratis-Konto, Login mit GitHub.
 12. **Cal.com** (Online-Buchung, deine Kundinnen wählen selbst einen freien Termin im Kalender): Gratis-Konto. Braucht deine E-Mail-Adresse. Anleitung Schritt für Schritt: `docs/cal-com-einrichtung.md`.
 13. **Website selbst bearbeiten:** Unter `deine-domain.ch/bearbeiten` änderst du Texte, Preise und dein Foto direkt auf der Seite, am Handy oder am Computer. Ramon gibt dir beim Übergeben dein Passwort. Kurze Anleitung mit Bildern: `docs/anleitung-julia-bearbeiten.md`.
 

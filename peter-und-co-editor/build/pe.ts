@@ -2,7 +2,7 @@
 //   node peter-und-co-editor/build/pe.ts vorbereiten   Build-Info für die Functions schreiben + Inhalte prüfen (vor astro build)
 //   node peter-und-co-editor/build/pe.ts inhalte       nur Inhalte prüfen
 //   node peter-und-co-editor/build/pe.ts seite         dist prüfen: data-pe ↔ Schema, öffentliche Seiten ohne data-pe
-//   node peter-und-co-editor/build/pe.ts passwort      Passwort-Hash (und Session-Secret) für Netlify erzeugen
+//   node peter-und-co-editor/build/pe.ts passwort      Passwort-Hash (und Session-Secret) für die Worker-Secrets erzeugen
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -91,13 +91,19 @@ if (befehl === 'vorbereiten') {
 } else if (befehl === 'inhalte') pruefeInhalte();
 else if (befehl === 'seite') pruefeSeite();
 else if (befehl === 'passwort') {
+  const email = (await frage('E-Mail für die Anmeldung (wie PE_EMAIL): ', false)).trim();
+  if (!email.includes('@')) {
+    console.error('✗ Keine gültige E-Mail.');
+    process.exit(1);
+  }
   const pw = await frage('Neues Passwort (mind. 10 Zeichen): ', true);
   if (pw.length < 10) {
     console.error('✗ Zu kurz. Mindestens 10 Zeichen.');
     process.exit(1);
   }
-  console.log('\nIn Netlify unter Site configuration → Environment variables eintragen (Scope: Functions):\n');
-  console.log(`PE_PASSWORT_HASH  ${await hashPasswort(pw)}`);
+  console.log('\nIn Cloudflare eintragen: Worker nova-nails → Settings → Variables and Secrets (Typ Secret):\n');
+  console.log(`PE_EMAIL          ${email}`);
+  console.log(`PE_PASSWORT_HASH  ${await hashPasswort(email, pw)}`);
   console.log(`\nNur bei der ersten Einrichtung (ein Wechsel meldet alle ab):\nPE_SESSION_SECRET ${neuesSecret()}\n`);
 } else {
   console.error('Befehl: vorbereiten | inhalte | seite | passwort');

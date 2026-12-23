@@ -1,0 +1,25 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/styleguide
+  X-Robots-Tag: noindex
+
+# Bearbeiten-Modus: nie indexieren, nie cachen
+/bearbeiten
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pe-version.json
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+
+# Testadresse nie in Google
+https://:worker.:konto.workers.dev/*
+  X-Robots-Tag: noindex
