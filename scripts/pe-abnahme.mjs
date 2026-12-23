@@ -220,6 +220,17 @@ await p3.close();
 await seite.getByRole('button', { name: 'Weiter bearbeiten' }).click();
 await seite.waitForLoadState('load');
 
+// Neue Version ist noch nicht auf jedem Server: Neuladen liefert zuerst noch die alte Seite
+await fetch(`${BASIS}/_dev/alt?n=3`, { method: 'POST' });
+await ersetzeText2('site.json#zeiten.hinweis', 'Nur mit Termin');
+await seite.getByRole('button', { name: 'Veröffentlichen' }).click();
+await seite.getByText('Fertig, deine Änderungen sind online!').waitFor({ timeout: 120_000 });
+await seite.getByRole('button', { name: 'Weiter bearbeiten' }).click();
+const neuerStand = await seite.locator('[data-pe="site.json#zeiten.hinweis"]').getByText('Nur mit Termin').waitFor({ timeout: 40_000 }).then(() => true, () => false);
+pruefe('nach dem Veröffentlichen nie der alte Stand, auch wenn der Server ihn noch liefert', neuerStand);
+await seite.locator('.pe-status').getByText('Zeig mir').waitFor();
+await seite.waitForTimeout(500);
+
 await ersetzeText2('site.json#antwortzeit', 'Ich antworte meist am gleichen Tag.');
 
 // Foto klappt nicht

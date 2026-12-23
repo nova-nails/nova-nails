@@ -24,6 +24,8 @@ interface Entwurf {
 }
 
 const WARTEN_MAX_MS = 10 * 60_000;
+/** Obergrenze gegen endloses Neuladen (je ca. 4 s Pause). */
+const NEU_LADEN_MAX = 20;
 
 let daten: Daten;
 let entwurf: Entwurf = { texte: {}, bilder: {} };
@@ -540,11 +542,16 @@ async function pruefeStand() {
   if (s.head === daten.commit || lsLesen<boolean>(`kaputt:${s.head}`)) return;
   const live = await onlineCommit();
   if (live === s.head) {
-    // Neuer Stand ist schon online, diese Seite ist veraltet: neu laden (Entwurf bleibt)
-    let schon = false;
-    try { schon = sessionStorage.getItem('pe:neu-geladen') === s.head; sessionStorage.setItem('pe:neu-geladen', s.head); } catch { /* egal */ }
-    if (!schon) { neuLaden(); return new Promise<void>(() => {}); }
-    return;
+    // Neuer Stand ist schon online, diese Seite ist veraltet: neu laden (Entwurf bleibt). Cloudflare liefert nach einem
+    // Deploy noch bis ca. 1 Minute vereinzelt die alte Seite, darum nach dem ersten Mal mit Pause wiederholen.
+    let mal = NEU_LADEN_MAX;
+    try {
+      const k = `pe:neu-geladen:${s.head}`;
+      mal = Number(sessionStorage.getItem(k));
+      sessionStorage.setItem(k, String(mal + 1));
+    } catch { /* ohne Speicher nicht zählbar: nicht neu laden */ }
+    if (mal >= NEU_LADEN_MAX) return;
+    if (!mal) { neuLaden(); return new Promise<void>(() => {}); }
   }
   const ok = await warteAufOnline(s.head, false);
   if (ok) neuLaden();
@@ -656,7 +663,6 @@ async function sende(behalten: Set<string>, csrfNeu: boolean): Promise<void> {
   lsSchreiben('entwurf', null);
   aktualisiereLeiste();
   if (r.nichtsZuTun) { toast(T.nichtsZuTun); return; }
-  try { sessionStorage.setItem('pe:neu-geladen', r.commit); } catch { /* egal */ }
   await warteAufOnline(r.commit, true);
 }
 

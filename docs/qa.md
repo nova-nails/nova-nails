@@ -3,10 +3,11 @@
 ## Umbau auf Cloudflare (Stand 2026-12-23, Branch `cloudflare`, lokal)
 | Prüfung | Ergebnis |
 |---|---|
-| `pe:abnahme`, `pe:sicherheit`, `pe:limits`, `pe:axe` | 28/28, 38/38, ohne Überlauf, 0 Befunde |
+| `pe:abnahme`, `pe:sicherheit`, `pe:limits`, `pe:axe` | 29/29, 38/38, ohne Überlauf, 0 Befunde |
 | Echter Worker (`wrangler dev`, lokale D1, GitHub-Attrappe) | 23/23: Login, Sperre trotz gefälschter IP-Header, Text und Foto veröffentlichen, URLs, Header |
 | CPU auf dem Server (Node, Median) | Login 0.1 ms (vorher scrypt 38 ms), Text 0.2 ms, Foto 620 KB 0.9 ms |
-| Nicht getestet | Cloudflare selbst, echtes iPhone/Safari |
+| Auf Cloudflare (Testadresse) | Anmelden und Veröffentlichen ok (Ramon), Login 6 ms CPU, Build nach 57 s online. Nach einem Deploy kommt bis ca. 1 Minute vereinzelt noch die alte Seite, der Editor lädt darum neu, bis der Stand stimmt |
+| Nicht getestet | Umgestellte Domain, echtes iPhone/Safari |
 
 ## Bearbeiten-Modus (Stand 2026-10-27, Branch `editor` (seit 2026-10-29 auf `main`), lokal)
 | Prüfung | Ergebnis |

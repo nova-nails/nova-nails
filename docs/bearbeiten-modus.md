@@ -102,6 +102,5 @@ PE_GITHUB_TOKEN=… PE_GITHUB_REPO=nova-nails/nova-nails PE_BRANCH=editor-test n
 ```
 
 ## Offen / bekannt
-- Auf Cloudflare selbst noch nicht getestet, nur lokal (`npx wrangler dev`).
 - Getestet mit Chromium (Playwright, Handy-Emulation 390 px). Echtes iPhone/Safari noch nicht: vor allem Kamera-Upload (HEIC wird von Safari beim Hochladen in JPEG umgewandelt) und `contenteditable="plaintext-only"` (Safari ok, Firefox ab 136).
 - Nicht in v1: Fotos hinzufügen, Bereiche ein-/ausblenden oder verschieben, Leistungen hinzufügen.

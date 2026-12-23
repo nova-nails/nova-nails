@@ -71,6 +71,8 @@ const repoDir = join(devDir, 'repo');
 let liveDir = join(root, 'dist');
 const deploys = new Map<string, DeployStand>();
 let liveCommit = info.commit;
+/** Testhilfe: wie Cloudflare kurz nach einem Deploy noch «mal» Mal die alte Bearbeiten-Seite liefern. */
+let alteSeite = { html: '', commit: '', mal: 0 };
 let repo: RepoZugriff;
 
 function baue(commit: string): Promise<boolean> {
@@ -191,6 +193,10 @@ async function bediene(req: import('node:http').IncomingMessage, res: import('no
     const t = await repo.datei(await repo.head(), url.searchParams.get('pfad') ?? '');
     return res.writeHead(t == null ? 404 : 200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(t ?? '');
   }
+  if (url.pathname === '/_dev/alt' && req.method === 'POST') {
+    alteSeite = { html: readFileSync(join(liveDir, 'bearbeiten.html'), 'utf8'), commit: liveCommit, mal: Number(url.searchParams.get('n') ?? 0) };
+    return res.writeHead(200).end('ok');
+  }
   if (url.pathname === '/_dev/log' && !GITHUB) {
     return res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(sh(repoDir, ['log', '--format=%h %an: %s', `refs/heads/${branch}`]).toString());
   }
@@ -206,6 +212,10 @@ async function bediene(req: import('node:http').IncomingMessage, res: import('no
     return res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(join(liveDir, '404.html')));
   }
   let inhalt: Buffer | string = readFileSync(datei);
+  if (datei.endsWith('bearbeiten.html') && alteSeite.mal > 0 && alteSeite.commit !== liveCommit) {
+    alteSeite.mal--;
+    inhalt = alteSeite.html;
+  }
   // --github: die Seite ist lokal gebaut, «online» ist aber der GitHub-Stand
   if (GITHUB && datei.endsWith('bearbeiten.html')) inhalt = inhalt.toString().replace(/"commit":"[0-9a-f]+"/, `"commit":"${liveCommit}"`);
   res.writeHead(200, { 'Content-Type': TYPEN[extname(datei)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' }).end(inhalt);
