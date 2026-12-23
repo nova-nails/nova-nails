@@ -35,11 +35,12 @@ Testadresse: https://nova-nails.nova-nails.workers.dev (noindex). Die Live-Seite
 5. ~~`cloudflare` nach `main` gemergt und gepusht (2026-12-23)~~ erledigt. Netlify baut dank `ignore = "exit 0"` nichts mehr, der alte Stand bleibt online. Ab hier bearbeitet Julia nichts, bis Schritt 7 fertig ist.
 6. **Test auf der Testadresse:** `/bearbeiten` öffnen, anmelden, Text ändern, veröffentlichen, warten bis «online» kommt. Auch am iPhone.
 7. **Domain umstellen, an einem ruhigen Abend.** Domain und Mail bleiben bei Infomaniak, nur die Nameserver wechseln.
-   1. Cloudflare: Domain `novanails-studio.ch` hinzufügen (Free), `docs/dns-zone.txt` importieren, Proxy überall aus, mit Infomaniak vergleichen. Kein Email Routing aktivieren.
-   2. Infomaniak: DNSSEC ausschalten und **sofort** die zwei Cloudflare-Nameserver eintragen. Rund 1 Stunde lang sind Website und Mail für viele nicht erreichbar, Mails kommen verspätet an.
-   3. Sobald die Zone aktiv ist: `www` löschen, in `wrangler.jsonc` `"routes": [{ "pattern": "www.novanails-studio.ch", "custom_domain": true }]`, `"workers_dev": false` und `"preview_urls": false` ergänzen, pushen.
-   4. `novanails-studio.ch` ohne www: A-Eintrag durch AAAA `100::` (Proxy an) ersetzen, Redirect Rule 301 auf `https://www.novanails-studio.ch/${1}`. «Always Use HTTPS» an, Minimum TLS 1.2.
+   1. ~~Cloudflare: Domain `novanails-studio.ch` hinzugefügt (Free), `docs/dns-zone.txt` importiert, Proxy überall aus, alle Einträge gleich wie bei Infomaniak (2026-12-23)~~ erledigt. Nameserver: `chelsea.ns.cloudflare.com` und `mitchell.ns.cloudflare.com`. Kein Email Routing aktivieren.
+   2. ~~Infomaniak: DNSSEC ausgeschaltet (17:03), Cloudflare-Nameserver eingetragen (18:03), Registry umgestellt (18:38), Zertifikat da (18:43)~~ erledigt am 2026-12-23.
+   3. Sobald die Zone aktiv und das Zertifikat ausgestellt ist: `wrangler.jsonc` mit `routes`, `workers_dev: false`, `preview_urls: false` pushen. Der Deploy ersetzt den alten `www`-Eintrag selbst.
+   4. `novanails-studio.ch` ohne www: A-Eintrag durch AAAA `100::` (Proxy an) ersetzen. Weiterleitungsregel «Ohne www auf www» (301), «Always Use HTTPS» und Minimum TLS 1.2 sind schon eingerichtet.
    5. Mail senden und empfangen, `/bearbeiten` und Buchung prüfen.
+   6. DNSSEC bei Cloudflare wieder einschalten und die Werte bei Infomaniak eintragen (Infomaniak-FAQ 2187).
 8. **Nach 1 bis 2 Wochen:** Netlify-Projekt löschen, danach im Repo `netlify.toml`, `netlify/`, `peter-und-co-editor/adapter/netlify/`, `@netlify/blobs` und den Befehl `vorbereiten` (`generated/build-info.ts`) entfernen.
 
 **Rückweg bis Schritt 8:** `A` auf `75.2.60.5` und `www` als CNAME auf `novanails-studio.netlify.app` setzen, Proxy aus. Der Bearbeiten-Modus auf Netlify läuft dann mit dem alten Passwort-Hash, veröffentlicht aber nichts mehr.

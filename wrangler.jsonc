@@ -14,6 +14,10 @@
 		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/pe/*"]
 	},
+	// Nur die eigene Domain. Cloudflare legt DNS-Eintrag und Zertifikat für www selbst an.
+	"routes": [{ "pattern": "www.novanails-studio.ch", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false,
 	"d1_databases": [{ "binding": "DB", "database_name": "nova-nails", "database_id": "70bda856-c5fa-4f87-8c09-c20bacb8d165", "migrations_dir": "migrations" }],
 	// Im Dashboard: PE_EMAIL (Variable), PE_PASSWORT_HASH, PE_SESSION_SECRET, PE_GITHUB_TOKEN (Secrets).
 	// keep_vars: sonst löscht jeder Deploy die Variable PE_EMAIL
