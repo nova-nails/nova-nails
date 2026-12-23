@@ -25,14 +25,14 @@ Seit dem Umzug läuft die Website als **Cloudflare Worker mit Static Assets** im
 
 **Gratis-Limits:** 3000 Build-Minuten pro Monat (ein Build dauert 1 bis 2 Minuten), 100 000 Aufrufe der Editor-API pro Tag, 10 ms CPU pro Aufruf. Darum rechnet beim Login das Gerät und nicht der Server.
 
-### Umzug von Netlify (Stand 2026-12-23: Schritte 1 und 2 erledigt)
+### Umzug von Netlify (Stand 2026-12-23: Schritte 1 bis 5 erledigt)
 Testadresse: https://nova-nails.nova-nails.workers.dev (noindex). Die Live-Seite bleibt bis Schritt 7 auf Netlify.
 
 1. ~~Julias Cloudflare-Konto (Login über GitHub, Free), Ramon als Super Administrator~~ erledigt.
 2. ~~D1 `nova-nails` (Region WEUR) und Tabelle angelegt, `account_id` und `database_id` in `wrangler.jsonc`, erster Deploy auf die Testadresse~~ erledigt.
-3. **Ramon:** Die vier Secrets beim Worker eintragen (`docs/bearbeiten-modus.md`), alle als Typ **Secret**. Normale Variablen löscht der nächste Deploy.
-4. **Ramon:** Worker → Settings → Builds → Repo `nova-nails/nova-nails` verbinden, Branch `main`, Build `npm run build`, Deploy `npx wrangler deploy`, Builds für andere Branches aus.
-5. **Mit Ramons Ja:** `cloudflare` nach `main` mergen und pushen, das löst den ersten Build aus. Netlify baut dank `ignore = "exit 0"` nichts mehr, der alte Stand bleibt online. Ab hier bearbeitet Julia nichts, bis Schritt 7 fertig ist.
+3. ~~Die vier Werte beim Worker eintragen (`docs/bearbeiten-modus.md`)~~ erledigt. `PE_EMAIL` ist eine normale Variable, `keep_vars` schützt sie beim Deploy.
+4. ~~Worker → Settings → Builds: Repo `nova-nails/nova-nails`, Branch `main`, Build `npm run build`, Deploy `npx wrangler deploy`, Preview builds aus~~ erledigt.
+5. ~~`cloudflare` nach `main` gemergt und gepusht (2026-12-23)~~ erledigt. Netlify baut dank `ignore = "exit 0"` nichts mehr, der alte Stand bleibt online. Ab hier bearbeitet Julia nichts, bis Schritt 7 fertig ist.
 6. **Test auf der Testadresse:** `/bearbeiten` öffnen, anmelden, Text ändern, veröffentlichen, warten bis «online» kommt. Auch am iPhone.
 7. **Domain umstellen, an einem ruhigen Abend.** Domain und Mail bleiben bei Infomaniak, nur die Nameserver wechseln.
    1. Cloudflare: Domain `novanails-studio.ch` hinzufügen (Free), `docs/dns-zone.txt` importieren, Proxy überall aus, mit Infomaniak vergleichen. Kein Email Routing aktivieren.

@@ -73,7 +73,7 @@ Umzug und Konto: `docs/deployment.md`, Abschnitt 2. Repo und Branch stehen in `w
 
 1. **GitHub-Token:** Der bestehende Token gilt weiter (läuft am 2027-10-29 ab). Neu erstellen: github.com → Settings → Developer settings → Fine-grained tokens, Resource owner `nova-nails`, nur Repo `nova-nails/nova-nails`, Permission **Contents: Read and write**, sonst nichts.
 2. **Passwort:** `npm run pe:passwort` fragt Julias E-Mail und Passwort (mind. 10 Zeichen, Eingabe unsichtbar) und gibt die Werte aus. Nicht in Chats oder Mails kopieren. Der alte Hash von Netlify funktioniert hier nicht, das Passwort selbst kann gleich bleiben.
-3. **Secrets:** Cloudflare → Worker `nova-nails` → Settings → Variables and Secrets → Add, Typ **Secret**:
+3. **Secrets:** Cloudflare → Worker `nova-nails` → Settings → Variables and Secrets → Add, Typ **Secret** (`PE_EMAIL` darf eine normale Variable sein):
 
 | Secret | Wert |
 |---|---|
