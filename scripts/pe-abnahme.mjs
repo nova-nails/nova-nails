@@ -270,6 +270,22 @@ await p4.getByText('E-Mail oder Passwort stimmt nicht.').waitFor();
 await p4.screenshot({ path: `${SHOTS}/pe-fehler-login.png` });
 pruefe('Login-Fehlertext', true);
 
+// Browser-Speicher nicht beschreibbar und der Server liefert dauernd die alte Seite: nicht endlos neu laden
+await fetch(`${BASIS}/_dev/alt?n=1000`, { method: 'POST' });
+const f3 = await json('content/faq.json'); f3.titel = 'Gut zu wissen';
+await warteBisOnline((await fremd('content/faq.json', ser(f3))).commit);
+const ctx4 = await browser.newContext(handy);
+await ctx4.addCookies(await ctx.cookies());
+await ctx4.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('voll'); }; });
+const p6 = await ctx4.newPage();
+let geladen = 0;
+p6.on('framenavigated', () => geladen++);
+await p6.goto(`${BASIS}/bearbeiten`, { waitUntil: 'commit' });
+await p6.waitForTimeout(6000);
+pruefe('ohne nutzbaren Speicher kein endloses Neuladen', geladen === 1, `${geladen} Mal geladen`);
+await ctx4.close();
+await fetch(`${BASIS}/_dev/alt?n=0`, { method: 'POST' });
+
 // Desktop-Ansicht für die Doku
 const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: 'de-CH' });
 await ctx3.addCookies(await ctx.cookies());

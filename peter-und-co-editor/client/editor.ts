@@ -547,8 +547,9 @@ async function pruefeStand() {
     let mal = NEU_LADEN_MAX;
     try {
       const k = `pe:neu-geladen:${s.head}`;
-      mal = Number(sessionStorage.getItem(k));
-      sessionStorage.setItem(k, String(mal + 1));
+      const bisher = Number(sessionStorage.getItem(k));
+      sessionStorage.setItem(k, String(bisher + 1));
+      mal = bisher; // erst nach dem Schreiben: ist der Speicher voll, nicht neu laden
     } catch { /* ohne Speicher nicht zählbar: nicht neu laden */ }
     if (mal >= NEU_LADEN_MAX) return;
     if (!mal) { neuLaden(); return new Promise<void>(() => {}); }
