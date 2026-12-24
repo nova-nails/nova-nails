@@ -33,14 +33,16 @@ Live: https://www.novanails-studio.ch kommt seit 2026-12-23, 18:47 vom Worker `n
 3. ~~Die vier Werte beim Worker eintragen (`docs/bearbeiten-modus.md`)~~ erledigt. `PE_EMAIL` ist eine normale Variable, `keep_vars` schützt sie beim Deploy.
 4. ~~Worker → Settings → Builds: Repo `nova-nails/nova-nails`, Branch `main`, Build `npm run build`, Deploy `npx wrangler deploy`, Preview builds aus~~ erledigt.
 5. ~~`cloudflare` nach `main` gemergt und gepusht (2026-12-23)~~ erledigt. Netlify baut dank `ignore = "exit 0"` nichts mehr, der alte Stand bleibt online. Ab hier bearbeitet Julia nichts, bis Schritt 7 fertig ist.
-6. **Test auf der Testadresse:** `/bearbeiten` öffnen, anmelden, Text ändern, veröffentlichen, warten bis «online» kommt. Auch am iPhone.
+6. ~~Test auf der Testadresse: anmelden, Text ändern, veröffentlichen~~ erledigt am 2026-12-23.
 7. **Domain umstellen, an einem ruhigen Abend.** Domain und Mail bleiben bei Infomaniak, nur die Nameserver wechseln.
    1. ~~Cloudflare: Domain `novanails-studio.ch` hinzugefügt (Free), `docs/dns-zone.txt` importiert, Proxy überall aus, alle Einträge gleich wie bei Infomaniak (2026-12-23)~~ erledigt. Nameserver: `chelsea.ns.cloudflare.com` und `mitchell.ns.cloudflare.com`. Kein Email Routing aktivieren.
    2. ~~Infomaniak: DNSSEC ausgeschaltet (17:03), Cloudflare-Nameserver eingetragen (18:03), Registry umgestellt (18:38), Zertifikat da (18:43)~~ erledigt am 2026-12-23.
    3. ~~`www` an den Worker gehängt (`routes` in `wrangler.jsonc`)~~ erledigt. Cloudflare ersetzt einen bestehenden `www`-Eintrag nicht selbst: zuerst umbenennen oder löschen, dann `npx wrangler triggers deploy`. Der alte Eintrag heisst jetzt `alt-netlify`.
    4. ~~`novanails-studio.ch` ohne www: Proxy beim A-Eintrag an, Regel «Ohne www auf www» (301), «Always Use HTTPS», Minimum TLS 1.2~~ erledigt. Die IP im A-Eintrag wird nie aufgerufen.
-   5. ~~Mail und Buchung geprüft~~ erledigt am 2026-12-24. Offen: auf der echten Domain einmal etwas veröffentlichen (seit dem Wechsel kam noch kein Commit aus dem Editor).
-   6. DNSSEC bei Cloudflare wieder einschalten und die Werte bei Infomaniak eintragen (Infomaniak-FAQ 2187).
+   5. ~~Mail und Buchung geprüft~~ erledigt am 2026-12-24. Veröffentlichen auf der echten Domain geht (13:28, nach 58 Sekunden online).
+   6. ~~DNSSEC bei Cloudflare eingeschaltet, DS (Key Tag 2371) bei Infomaniak eingetragen, bei der Registry seit 13:39~~ erledigt am 2026-12-24.
+
+   **Wichtig:** Vor einem späteren Wechsel der Nameserver zuerst DNSSEC bei Infomaniak ausschalten und einen Tag warten, sonst fallen Website und Mail aus.
 8. **Nach 1 bis 2 Wochen:** DNS-Eintrag `alt-netlify` löschen, dann das Netlify-Projekt, danach im Repo `netlify.toml`, `netlify/`, `peter-und-co-editor/adapter/netlify/`, `@netlify/blobs` und den Befehl `vorbereiten` (`generated/build-info.ts`) entfernen.
 
 **Rückweg bis Schritt 8:** Worker → Domains: `www` entfernen, DNS-Eintrag `alt-netlify` in `www` umbenennen, beim A-Eintrag den Proxy ausschalten. Der Bearbeiten-Modus auf Netlify läuft dann mit dem alten Passwort-Hash, veröffentlicht aber nichts mehr.
