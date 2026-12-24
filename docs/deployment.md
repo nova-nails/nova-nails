@@ -25,8 +25,8 @@ Seit dem Umzug läuft die Website als **Cloudflare Worker mit Static Assets** im
 
 **Gratis-Limits:** 3000 Build-Minuten pro Monat (ein Build dauert 1 bis 2 Minuten), 100 000 Aufrufe der Editor-API pro Tag, 10 ms CPU pro Aufruf. Darum rechnet beim Login das Gerät und nicht der Server.
 
-### Umzug von Netlify (Stand 2026-12-23: Schritte 1 bis 5 erledigt)
-Testadresse: https://nova-nails.nova-nails.workers.dev (noindex). Die Live-Seite bleibt bis Schritt 7 auf Netlify.
+### Umzug von Netlify (Stand 2026-12-23: Website läuft auf Cloudflare)
+Live: https://www.novanails-studio.ch kommt seit 2026-12-23, 18:47 vom Worker `nova-nails`. Die Testadresse auf workers.dev ist abgeschaltet.
 
 1. ~~Julias Cloudflare-Konto (Login über GitHub, Free), Ramon als Super Administrator~~ erledigt.
 2. ~~D1 `nova-nails` (Region WEUR) und Tabelle angelegt, `account_id` und `database_id` in `wrangler.jsonc`, erster Deploy auf die Testadresse~~ erledigt.
@@ -37,13 +37,13 @@ Testadresse: https://nova-nails.nova-nails.workers.dev (noindex). Die Live-Seite
 7. **Domain umstellen, an einem ruhigen Abend.** Domain und Mail bleiben bei Infomaniak, nur die Nameserver wechseln.
    1. ~~Cloudflare: Domain `novanails-studio.ch` hinzugefügt (Free), `docs/dns-zone.txt` importiert, Proxy überall aus, alle Einträge gleich wie bei Infomaniak (2026-12-23)~~ erledigt. Nameserver: `chelsea.ns.cloudflare.com` und `mitchell.ns.cloudflare.com`. Kein Email Routing aktivieren.
    2. ~~Infomaniak: DNSSEC ausgeschaltet (17:03), Cloudflare-Nameserver eingetragen (18:03), Registry umgestellt (18:38), Zertifikat da (18:43)~~ erledigt am 2026-12-23.
-   3. Sobald die Zone aktiv und das Zertifikat ausgestellt ist: `wrangler.jsonc` mit `routes`, `workers_dev: false`, `preview_urls: false` pushen. Der Deploy ersetzt den alten `www`-Eintrag selbst.
-   4. `novanails-studio.ch` ohne www: A-Eintrag durch AAAA `100::` (Proxy an) ersetzen. Weiterleitungsregel «Ohne www auf www» (301), «Always Use HTTPS» und Minimum TLS 1.2 sind schon eingerichtet.
-   5. Mail senden und empfangen, `/bearbeiten` und Buchung prüfen.
+   3. ~~`www` an den Worker gehängt (`routes` in `wrangler.jsonc`)~~ erledigt. Cloudflare ersetzt einen bestehenden `www`-Eintrag nicht selbst: zuerst umbenennen oder löschen, dann `npx wrangler triggers deploy`. Der alte Eintrag heisst jetzt `alt-netlify`.
+   4. ~~`novanails-studio.ch` ohne www: Proxy beim A-Eintrag an, Regel «Ohne www auf www» (301), «Always Use HTTPS», Minimum TLS 1.2~~ erledigt. Die IP im A-Eintrag wird nie aufgerufen.
+   5. ~~Mail und Buchung geprüft~~ erledigt am 2026-12-24. Offen: auf der echten Domain einmal etwas veröffentlichen (seit dem Wechsel kam noch kein Commit aus dem Editor).
    6. DNSSEC bei Cloudflare wieder einschalten und die Werte bei Infomaniak eintragen (Infomaniak-FAQ 2187).
-8. **Nach 1 bis 2 Wochen:** Netlify-Projekt löschen, danach im Repo `netlify.toml`, `netlify/`, `peter-und-co-editor/adapter/netlify/`, `@netlify/blobs` und den Befehl `vorbereiten` (`generated/build-info.ts`) entfernen.
+8. **Nach 1 bis 2 Wochen:** DNS-Eintrag `alt-netlify` löschen, dann das Netlify-Projekt, danach im Repo `netlify.toml`, `netlify/`, `peter-und-co-editor/adapter/netlify/`, `@netlify/blobs` und den Befehl `vorbereiten` (`generated/build-info.ts`) entfernen.
 
-**Rückweg bis Schritt 8:** `A` auf `75.2.60.5` und `www` als CNAME auf `novanails-studio.netlify.app` setzen, Proxy aus. Der Bearbeiten-Modus auf Netlify läuft dann mit dem alten Passwort-Hash, veröffentlicht aber nichts mehr.
+**Rückweg bis Schritt 8:** Worker → Domains: `www` entfernen, DNS-Eintrag `alt-netlify` in `www` umbenennen, beim A-Eintrag den Proxy ausschalten. Der Bearbeiten-Modus auf Netlify läuft dann mit dem alten Passwort-Hash, veröffentlicht aber nichts mehr.
 
 ## 3. Domain
 1. **`novanails-studio.ch`** (Wunsch der Inhaberin, 2026-10-28) bei Infomaniak, auf Julias Namen, ca. CHF 10–20/Jahr. Gratis-Mail `kontakt@novanails-studio.ch` ebenfalls dort.
